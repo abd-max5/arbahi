@@ -1,0 +1,83 @@
+{
+  "expo": {
+    "name": "رفيق السفر",
+    "slug": "rafiq-safar",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": "rafiq",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0f6b5c"
+    },
+    "ios": {
+      "bundleIdentifier": "com.arbahi.rafiq",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "يستخدم رفيق السفر البلوتوث للاتصال بسوارتك وقراءة نبض القلب.",
+        "NSLocationWhenInUseUsageDescription": "يحتاج رفيق السفر موقعك لإرساله لأهلك عند الطوارئ.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "اختر «دائماً» حتى يرسل رفيق السفر موقعك لأهلك عند الطوارئ حتى والجوال مقفل.",
+        "LSApplicationQueriesSchemes": [
+          "whatsapp",
+          "sms",
+          "tel"
+        ]
+      },
+      "entitlements": {
+        "com.apple.developer.usernotifications.time-sensitive": true
+      }
+    },
+    "android": {
+      "package": "com.arbahi.rafiq",
+      "adaptiveIcon": {
+        "backgroundColor": "#0f6b5c",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.VIBRATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION"
+      ],
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "اختر «دائماً» حتى يرسل رفيق السفر موقعك لأهلك عند الطوارئ حتى والجوال مقفل.",
+          "locationWhenInUsePermission": "يحتاج رفيق السفر موقعك لإرساله لأهلك عند الطوارئ.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": true,
+          "modes": [
+            "central"
+          ],
+          "bluetoothAlwaysPermission": "يستخدم رفيق السفر البلوتوث للاتصال بسوارتك وقراءة نبض القلب.",
+          "neverForLocation": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0f6b5c"
+        }
+      ]
+    ]
+  }
+}
