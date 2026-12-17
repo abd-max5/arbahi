@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f6b5c">
+  <title>رفيق السفر — متابعة الأهل</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>👨‍👩‍👧 متابعة <span id="who">المسافر</span></h1>
+    <p>الموقع والنبض يتحدّثان تلقائياً كل 30 ثانية.</p>
+  </header>
+  <main>
+    <section class="card" id="alertCard" style="display:none;border:2px solid var(--danger)">
+      <h2 style="color:var(--danger)">🆘 تنبيه طارئ</h2>
+      <p id="alertText" style="white-space:pre-line;margin:0"></p>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2>آخر حالة</h2>
+        <span id="fresh" class="pill off">…</span>
+      </div>
+      <div class="vitals">
+        <div class="vital" id="hrBox">
+          <div class="big">❤️ <span id="hr">--</span></div>
+          <div class="unit">نبضة/دقيقة</div>
+          <div class="muted" id="band"></div>
+        </div>
+        <div class="vital">
+          <div class="big" id="flag">📍</div>
+          <div id="country">—</div>
+          <div class="muted" id="battery"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>الموقع</h2>
+      <iframe class="map" id="map" title="الخريطة"></iframe>
+      <div class="row" style="margin-top:10px">
+        <a id="gmaps" target="_blank"><button>افتح في خرائط Google</button></a>
+      </div>
+      <div class="emerg" id="emerg" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card">
+      <h2>آخر قراءات النبض</h2>
+      <svg id="chart" viewBox="0 0 300 80" style="width:100%;height:90px" preserveAspectRatio="none"></svg>
+    </section>
+  </main>
+
+  <script src="gulf.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const q = new URLSearchParams(location.search);
+    const trip = q.get('trip'), key = q.get('k');
+    let lastAlertSeen = 0, lastMapKey = '';
+
+    function ago(t) {
+      const s = Math.round((Date.now() - t) / 1000);
+      if (s < 60) return `قبل ${s} ثانية`;
+      if (s < 3600) return `قبل ${Math.round(s / 60)} دقيقة`;
+      return `قبل ${Math.round(s / 3600)} ساعة`;
+    }
+
+    function drawChart(history) {
+      const pts = history.filter((h) => h.hr).map((h) => h.hr);
+      const svg = $('chart');
+      if (pts.length < 2) { svg.innerHTML = '<text x="150" y="45" text-anchor="middle" font-size="10" fill="#888">لا توجد قراءات كافية</text>'; return; }
+      const min = Math.min(...pts, 50) - 5, max = Math.max(...pts, 110) + 5;
+      const d = pts.map((v, i) => `${(i / (pts.length - 1)) * 300},${80 - ((v - min) / (max - min)) * 80}`).join(' ');
+      svg.innerHTML = `<polyline points="${d}" fill="none" stroke="#c0392b" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+    }
+
+    async function refresh() {
+      try {
+        const r = await fetch(`/api/trips/${trip}?k=${key}`, { cache: 'no-store' });
+        if (!r.ok) { $('who').textContent = '— الرابط غير صحيح أو انتهت الرحلة'; return; }
+        const data = await r.json();
+        $('who').textContent = data.name;
+        const s = data.last;
+        if (!s) { $('fresh').textContent = 'بانتظار أول تحديث'; return; }
+
+        const stale = Date.now() - s.t > 3 * 60 * 1000;
+        $('fresh').textContent = 'آخر تحديث ' + ago(s.t);
+        $('fresh').className = 'pill' + (stale ? ' bad' : '');
+        $('hr').textContent = s.hr || '--';
+        $('band').textContent = s.band ? 'السوارة متصلة' : 'السوارة غير متصلة';
+        $('battery').textContent = s.battery != null ? `🔋 بطارية الجوال ${s.battery}%` : '';
+
+        if (s.lat && s.lng) {
+          const c = detectGulfCountry(s.lat, s.lng);
+          $('flag').textContent = c ? c.flag : '🌍';
+          $('country').textContent = c ? c.name : (s.country || 'خارج الخليج');
+          const mk = `${s.lat.toFixed(4)},${s.lng.toFixed(4)}`;
+          if (mk !== lastMapKey) {
+            lastMapKey = mk;
+            const dd = 0.01;
+            $('map').src = `https://www.openstreetmap.org/export/embed.html?bbox=${s.lng - dd},${s.lat - dd},${s.lng + dd},${s.lat + dd}&layer=mapnik&marker=${s.lat},${s.lng}`;
+          }
+          $('gmaps').href = `https://maps.google.com/?q=${s.lat},${s.lng}`;
+          // أرقام الطوارئ المحلية تعمل من داخل الدولة فقط، نعرضها ليبلّغ بها الأهل من هناك
+          $('emerg').innerHTML = c
+            ? `<span class="muted">أرقام الطوارئ في ${c.name} (تُطلب من داخل الدولة): إسعاف ${c.ambulance} — شرطة ${c.police}</span>`
+            : '';
+        }
+        drawChart(data.history);
+
+        const a = data.alerts[data.alerts.length - 1];
+        if (a && Date.now() - a.t < 6 * 3600 * 1000) {
+          $('alertCard').style.display = '';
+          $('alertText').textContent = `${ago(a.t)}\n${a.message}`;
+          if (a.t > lastAlertSeen) {
+            lastAlertSeen = a.t;
+            if (navigator.vibrate) navigator.vibrate([500, 200, 500]);
+            if ('Notification' in window && Notification.permission === 'granted') new Notification('🆘 تنبيه من رفيق السفر', { body: a.reason });
+          }
+        }
+      } catch (e) {
+        $('fresh').textContent = 'لا يوجد اتصال';
+        $('fresh').className = 'pill bad';
+      }
+    }
+
+    if ('Notification' in window && Notification.permission === 'default') {
+      document.addEventListener('click', () => Notification.requestPermission(), { once: true });
+    }
+    refresh();
+    setInterval(refresh, 15000);
+  </script>
+</body>
+</html>

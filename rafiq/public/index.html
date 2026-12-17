@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f6b5c">
+  <title>رفيق السفر</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>⌚ رفيق السفر</h1>
+    <p>مرافقك الشخصي في سفراتك بدول الخليج: السوارة تراقب نبضك، والتطبيق يحدد موقعك ويطمّن أهلك.</p>
+  </header>
+
+  <main>
+    <!-- الحالة المباشرة -->
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2>الحالة الآن</h2>
+        <span id="tripPill" class="pill off">الرحلة متوقفة</span>
+      </div>
+      <div class="vitals">
+        <div class="vital" id="hrBox">
+          <div class="big"><span class="heart">❤️</span> <span id="hr">--</span></div>
+          <div class="unit">نبضة/دقيقة</div>
+          <div class="muted" id="bandState">السوارة غير متصلة</div>
+        </div>
+        <div class="vital">
+          <div class="big" id="countryFlag">📍</div>
+          <div id="countryName">الموقع غير محدد</div>
+          <div class="muted" id="coords">—</div>
+        </div>
+      </div>
+    </section>
+
+    <button id="sosBtn" class="sos">🆘 طوارئ — أرسل لأهلي الآن</button>
+
+    <!-- أرقام الطوارئ -->
+    <section class="card" style="margin-top:14px">
+      <h2>أرقام الطوارئ في <span id="emergCountry">دول الخليج</span></h2>
+      <div class="emerg" id="emerg">
+        <span class="muted">سيظهر رقم الإسعاف والشرطة حسب الدولة اللي أنت فيها.</span>
+      </div>
+    </section>
+
+    <!-- السوارة -->
+    <section class="card">
+      <h2>السوارة</h2>
+      <p class="muted">يدعم أي سوارة أو ساعة تبث النبض عبر البلوتوث (Heart Rate Service) مثل كثير من أساور اللياقة وأحزمة الصدر. يحتاج متصفح Chrome على أندرويد أو الكمبيوتر.</p>
+      <div class="row">
+        <button id="connectBtn">ربط السوارة</button>
+        <button id="simBtn" class="ghost">وضع التجربة (محاكاة)</button>
+      </div>
+    </section>
+
+    <!-- الرحلة -->
+    <section class="card">
+      <h2>الرحلة</h2>
+      <div class="row">
+        <button id="tripBtn">▶️ ابدأ الرحلة</button>
+        <button id="shareBtn" class="secondary" disabled>شارك رابط المتابعة مع الأهل</button>
+      </div>
+      <p class="muted" id="tripInfo">عند بدء الرحلة يبدأ تتبع الموقع ومراقبة النبض، ويُحدَّث رابط المتابعة لأهلك كل 30 ثانية.</p>
+    </section>
+
+    <!-- الإعدادات -->
+    <section class="card">
+      <h2>بياناتي وأهلي</h2>
+      <div class="grid">
+        <div><label for="name">اسمي</label><input id="name" placeholder="مثال: عبدالله"></div>
+        <div><label for="age">العمر</label><input id="age" type="number" min="1" max="120" placeholder="40"></div>
+      </div>
+      <div style="margin-top:10px"><label for="medical">ملاحظات صحية (أمراض، أدوية، فصيلة الدم)</label><input id="medical" placeholder="مثال: سكري، فصيلة الدم O+"></div>
+
+      <h2 style="margin-top:16px">جهات الاتصال (الأهل)</h2>
+      <div id="contacts"></div>
+      <div class="grid" style="margin-top:8px">
+        <div><label for="cName">الاسم</label><input id="cName" placeholder="أم محمد"></div>
+        <div><label for="cPhone">الجوال مع رمز الدولة</label><input id="cPhone" dir="ltr" placeholder="+9665XXXXXXXX"></div>
+      </div>
+      <button id="addContact" class="secondary" style="margin-top:8px">+ إضافة</button>
+
+      <h2 style="margin-top:16px">حدود النبض</h2>
+      <div class="grid">
+        <div><label for="hrHigh">تنبيه إذا زاد عن</label><input id="hrHigh" type="number" value="140"></div>
+        <div><label for="hrLow">تنبيه إذا قل عن</label><input id="hrLow" type="number" value="45"></div>
+      </div>
+      <p class="muted">لازم يستمر النبض غير الطبيعي 20 ثانية قبل التنبيه (لتجنب الإنذار الكاذب). وإذا انقطعت إشارة السوارة دقيقتين أثناء الرحلة يُعتبر تنبيه. بعدها عندك 15 ثانية تضغط «أنا بخير» قبل ما يُرسل لأهلك.</p>
+    </section>
+
+    <section class="card">
+      <h2>السجل</h2>
+      <ol id="log"></ol>
+    </section>
+  </main>
+
+  <!-- شاشة التنبيه -->
+  <div class="overlay" id="overlay">
+    <div style="font-size:1.4rem" id="ovTitle">⚠️ نبض غير طبيعي</div>
+    <div class="count" id="ovCount">15</div>
+    <div id="ovText">سيتم إرسال موقعك ونبضك لأهلك</div>
+    <button id="okBtn" class="secondary">✅ أنا بخير — ألغِ التنبيه</button>
+    <div class="actions" id="ovActions"></div>
+    <button id="closeOv" class="ghost" style="color:#fff;border-color:#fff;display:none">إغلاق</button>
+  </div>
+
+  <script src="gulf.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
