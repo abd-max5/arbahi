@@ -1,0 +1,25 @@
+# نشر بضغطة على Render.com (Blueprint). القرص الدائم يحتاج خطة مدفوعة (Starter).
+services:
+  - type: web
+    name: rafiq-safar
+    runtime: docker
+    rootDir: rafiq
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    region: frankfurt
+    healthCheckPath: /healthz
+    disk:
+      name: rafiq-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: TRIP_TTL_DAYS
+        value: "30"
+      - key: ALLOWED_PREFIXES
+        value: "+966,+971,+974,+973,+965,+968"
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM
+        sync: false

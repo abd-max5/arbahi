@@ -281,7 +281,7 @@
     }
     trip = { active: true, startedAt: Date.now() };
     try {
-      const r = await api('/api/trips', { name: settings.name });
+      const r = await api('/api/trips', { name: settings.name, phones: settings.contacts.map((c) => c.phone) });
       Object.assign(trip, r);
       log('تم إنشاء رابط متابعة للأهل');
     } catch (e) {
@@ -304,6 +304,8 @@
   function stopTrip() {
     if (!confirm('إنهاء الرحلة وإيقاف المراقبة؟')) return;
     trip.active = false;
+    // نحذف موقعك ونبضك من الخادم بعد انتهاء الرحلة
+    if (trip.id) fetch(`/api/trips/${trip.id}`, { method: 'DELETE', headers: { 'X-Owner-Key': trip.ownerKey } }).catch(() => {});
     saveTrip();
     clearInterval(state.pushTimer);
     stopLocation();

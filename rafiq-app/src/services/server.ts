@@ -24,8 +24,19 @@ async function post<T>(base: string, path: string, body: unknown, ownerKey?: str
   }
 }
 
-export async function createTrip(serverUrl: string, name: string) {
-  return post<{ id: string; ownerKey: string; familyKey: string }>(serverUrl, '/api/trips', { name });
+/** ينشئ رحلة. أرقام الأهل تُثبَّت في الخادم، والتنبيهات لا تُرسل إلا لها */
+export async function createTrip(serverUrl: string, name: string, phones: string[]) {
+  return post<{ id: string; ownerKey: string; familyKey: string; autoSend?: boolean }>(serverUrl, '/api/trips', { name, phones });
+}
+
+/** يحذف بيانات الرحلة من الخادم عند إنهائها */
+export async function deleteTrip(trip: Trip) {
+  if (!trip.id || !trip.serverUrl) return;
+  const r = await fetch(`${clean(trip.serverUrl)}/api/trips/${trip.id}`, {
+    method: 'DELETE',
+    headers: { 'X-Owner-Key': trip.ownerKey ?? '' },
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
 }
 
 export type StatusPayload = {

@@ -298,7 +298,8 @@ export async function startTrip(): Promise<string | null> {
   const url = state.settings.serverUrl.trim();
   if (url) {
     try {
-      Object.assign(trip, await server.createTrip(url, state.settings.name), { serverUrl: url });
+      const created = await server.createTrip(url, state.settings.name, state.settings.contacts.map((c) => c.phone));
+      Object.assign(trip, { id: created.id, ownerKey: created.ownerKey, familyKey: created.familyKey, serverUrl: url });
       log('تم إنشاء رابط متابعة للأهل');
     } catch {
       log('الخادم غير متاح — التنبيه سيكون عبر واتساب/SMS من جوالك');
@@ -314,6 +315,8 @@ export async function startTrip(): Promise<string | null> {
 
 export async function stopTrip() {
   await loc.stopTracking().catch(() => {});
+  // نحذف موقعك ونبضك من الخادم بعد انتهاء الرحلة
+  if (state.trip?.id) server.deleteTrip(state.trip).catch(() => {});
   const trip = state.trip ? { ...state.trip, active: false } : null;
   await saveTrip(trip);
   set({ trip, tracking: null });

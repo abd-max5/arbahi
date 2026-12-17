@@ -1,5 +1,5 @@
 // يحفظ واجهة التطبيق ليفتح حتى بدون إنترنت (التنبيه عبر SMS يبقى ممكناً)
-const CACHE = 'rafiq-v1';
+const CACHE = 'rafiq-v2';
 const SHELL = ['/', '/index.html', '/style.css', '/app.js', '/gulf.js', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (e) => {
