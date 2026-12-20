@@ -1,5 +1,6 @@
 /// إعدادات التشغيل. تُمرَّر عند البناء:
-///   flutter run --dart-define=SUPABASE_URL=https://xxx.supabase.co --dart-define=SUPABASE_ANON_KEY=...
+///   flutter run --dart-define-from-file=config/supabase.json
+/// (SUPABASE_ANON_KEY يقبل المفتاح العام sb_publishable_... أو مفتاح anon القديم)
 /// بدونها يعمل التطبيق في "الوضع التجريبي" وتُحفظ البيانات على الجهاز فقط.
 class AppConfig {
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');

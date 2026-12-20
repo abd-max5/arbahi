@@ -54,21 +54,27 @@ flutter run                  # وضع تجريبي: بدون خادم، البي
 
 ### الربط بـ Supabase (للإنتاج)
 
-1. أنشئ مشروعاً في supabase.com.
-2. من SQL Editor نفّذ الملف `supabase/migrations/20261220000000_init.sql` (أو `supabase db push`).
-3. Authentication → URL Configuration: أضف `sa.arbahi://login-callback` إلى Redirect URLs.
-4. Authentication → Providers: فعّل Google و Apple وأدخل مفاتيحهما (Apple يحتاج حساب Apple Developer).
-5. شغّل التطبيق بالمفاتيح:
+المشروع مربوط بمشروع Supabase اسمه `arbahi` (الخطة المجانية، منطقة فرانكفورت eu-central-1). الرابط والمفتاح العام (publishable) محفوظان في `config/supabase.json`، وهو مفتاح آمن للنشر داخل التطبيق لأن الحماية تتم عبر RLS. لا تضع مفتاح `service_role` أو `secret` أو كلمة مرور قاعدة البيانات في هذا الملف أو في أي مكان داخل التطبيق.
+
+شغّل التطبيق مربوطاً بالخادم:
 
 ```bash
-flutter run --dart-define=SUPABASE_URL=https://xxxx.supabase.co --dart-define=SUPABASE_ANON_KEY=xxxx
+flutter run --dart-define-from-file=config/supabase.json
 ```
+
+بدون هذا الخيار يعمل التطبيق في الوضع التجريبي (البيانات على الجهاز فقط).
+
+إعدادات لوحة Supabase:
+
+1. مخطط قاعدة البيانات: `supabase/migrations/20261220000000_init.sql` (أو `supabase db push`).
+2. Authentication → URL Configuration: أضف `sa.arbahi://login-callback` إلى Redirect URLs.
+3. Authentication → Providers: فعّل Google و Apple وأدخل مفاتيحهما (Google يحتاج OAuth Client من Google Cloud Console، و Apple يحتاج حساب Apple Developer و Services ID ومفتاح Sign in with Apple).
 
 ### البناء للمتاجر
 
 ```bash
-flutter build appbundle --dart-define=...   # Google Play
-flutter build ipa --dart-define=...         # App Store (على جهاز Mac مع Xcode)
+flutter build appbundle --dart-define-from-file=config/supabase.json   # Google Play
+flutter build ipa --dart-define-from-file=config/supabase.json         # App Store (على جهاز Mac مع Xcode)
 ```
 
 قبل النشر: غيّر أيقونة التطبيق، ووقّع نسخة Android بمفتاحك، وأضف رابط سياسة الخصوصية.
