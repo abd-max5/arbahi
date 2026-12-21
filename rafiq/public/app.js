@@ -270,7 +270,7 @@
   }
 
   async function pushStatus() {
-    if (!trip || !trip.id) return;
+    if (!trip || !trip.id || !trip.active) return;
     try {
       await api(`/api/trips/${trip.id}/status`, {
         lat: state.pos && state.pos.lat, lng: state.pos && state.pos.lng, acc: state.pos && state.pos.acc,
