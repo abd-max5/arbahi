@@ -1,5 +1,6 @@
 // صفحة متابعة الأهل
 const $ = (id) => document.getElementById(id);
+const API_BASE = (window.RAFIQ_API_BASE || '').replace(/\/+$/, '');
 const q = new URLSearchParams(location.search);
 const trip = q.get('trip'), key = q.get('k');
 let lastAlertSeen = 0, lastMapKey = '';
@@ -22,7 +23,7 @@ function drawChart(history) {
 
 async function refresh() {
   try {
-    const r = await fetch(`/api/trips/${encodeURIComponent(trip)}?k=${encodeURIComponent(key)}`, { cache: 'no-store' });
+    const r = await fetch(`${API_BASE}/api/trips/${encodeURIComponent(trip)}?k=${encodeURIComponent(key)}`, { cache: 'no-store' });
     if (!r.ok) { $('who').textContent = '— الرابط غير صحيح أو انتهت الرحلة'; return; }
     const data = await r.json();
     $('who').textContent = data.name;

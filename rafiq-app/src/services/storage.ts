@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Contact } from '../core/message.ts';
+import { DEFAULT_SERVER_URL } from '../config.ts';
 
 export type Settings = {
   name: string;
@@ -18,6 +19,7 @@ export type Trip = {
   ownerKey?: string;
   familyKey?: string;
   serverUrl?: string;
+  familyUrl?: string;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -27,7 +29,7 @@ export const DEFAULT_SETTINGS: Settings = {
   contacts: [],
   hrHigh: 140,
   hrLow: 45,
-  serverUrl: process.env.EXPO_PUBLIC_SERVER_URL ?? '',
+  serverUrl: DEFAULT_SERVER_URL,
 };
 
 const K_SETTINGS = 'rafiq.settings';
@@ -36,7 +38,9 @@ const K_TRIP = 'rafiq.trip';
 export async function loadSettings(): Promise<Settings> {
   try {
     const raw = await AsyncStorage.getItem(K_SETTINGS);
-    return { ...DEFAULT_SETTINGS, ...(raw ? JSON.parse(raw) : {}) };
+    const saved = raw ? JSON.parse(raw) : {};
+    // إعداد قديم بعنوان فارغ: نستخدم الخادم الافتراضي
+    return { ...DEFAULT_SETTINGS, ...saved, serverUrl: saved.serverUrl || DEFAULT_SETTINGS.serverUrl };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }

@@ -1,0 +1,6 @@
+# إعدادات Supabase CLI لمشروع رفيق السفر (المشروع: ctzemddlqhtezkuxiixx)
+project_id = "rafiq"
+
+[functions.rafiq]
+# الدالة تتحقق بنفسها بمفاتيح الرحلة؛ صفحة الأهل والتطبيق يتصلان بدون تسجيل دخول
+verify_jwt = false

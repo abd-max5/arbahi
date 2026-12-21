@@ -26,7 +26,7 @@ async function post<T>(base: string, path: string, body: unknown, ownerKey?: str
 
 /** ينشئ رحلة. أرقام الأهل تُثبَّت في الخادم، والتنبيهات لا تُرسل إلا لها */
 export async function createTrip(serverUrl: string, name: string, phones: string[]) {
-  return post<{ id: string; ownerKey: string; familyKey: string; autoSend?: boolean }>(serverUrl, '/api/trips', { name, phones });
+  return post<{ id: string; ownerKey: string; familyKey: string; familyUrl?: string; autoSend?: boolean }>(serverUrl, '/api/trips', { name, phones });
 }
 
 /** يحذف بيانات الرحلة من الخادم عند إنهائها */
@@ -56,5 +56,7 @@ export async function sendServerAlert(trip: Trip, reason: string, message: strin
 
 export function familyLink(trip: Trip | null): string | null {
   if (!trip?.id || !trip.serverUrl) return null;
+  // الخادم يرجع رابط صفحة الأهل (قد تكون على موقع آخر مثل GitHub Pages)
+  if (trip.familyUrl) return trip.familyUrl;
   return `${clean(trip.serverUrl)}/family?trip=${trip.id}&k=${trip.familyKey}`;
 }

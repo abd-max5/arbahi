@@ -1,6 +1,7 @@
 // يحفظ واجهة التطبيق ليفتح حتى بدون إنترنت (التنبيه عبر SMS يبقى ممكناً)
-const CACHE = 'rafiq-v2';
-const SHELL = ['/', '/index.html', '/style.css', '/app.js', '/gulf.js', '/manifest.webmanifest', '/icon.svg'];
+const CACHE = 'rafiq-v3';
+// مسارات نسبية حتى يعمل من جذر الموقع أو من مجلد فرعي (GitHub Pages)
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'gulf.js', 'config.js', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
@@ -14,7 +15,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.pathname.startsWith('/api/') || url.origin !== location.origin) return;
+  if (e.request.method !== 'GET' || url.pathname.includes('/api/') || url.origin !== location.origin) return;
   // الشبكة أولاً، ثم النسخة المحفوظة
   e.respondWith(
     fetch(e.request)

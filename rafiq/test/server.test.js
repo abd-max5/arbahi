@@ -55,6 +55,7 @@ test('دورة رحلة كاملة: إنشاء، تحديث، تنبيه، مت�
   const c = await req('POST', '/api/trips', { body: { name: 'عبدالله', phones: ['+966512345678'] } });
   assert.equal(c.status, 201);
   const { id, ownerKey, familyKey } = c.json;
+  assert.equal(c.json.familyUrl, `${base}/family?trip=${id}&k=${familyKey}`);
   const owner = { 'X-Owner-Key': ownerKey };
 
   // بدون مفتاح المالك: مرفوض
