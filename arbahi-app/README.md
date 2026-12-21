@@ -68,7 +68,7 @@ flutter run --dart-define-from-file=config/supabase.json
 
 1. مخطط قاعدة البيانات: ملفات `supabase/migrations/` (مطبّقة على مشروع arbahi، أو `supabase db push` لمشروع جديد).
 2. Authentication → URL Configuration: أضف `sa.arbahi://login-callback` إلى Redirect URLs.
-3. Authentication → Providers: فعّل Google و Apple وأدخل مفاتيحهما (Google يحتاج OAuth Client من Google Cloud Console، و Apple يحتاج حساب Apple Developer و Services ID ومفتاح Sign in with Apple).
+3. Authentication → Providers: فعّل Google و Apple، ثم أظهر أزرارهما بإضافة `"GOOGLE_SIGN_IN": "true"` و `"APPLE_SIGN_IN": "true"` إلى `config/supabase.json` (مخفية افتراضياً) وأدخل مفاتيحهما (Google يحتاج OAuth Client من Google Cloud Console، و Apple يحتاج حساب Apple Developer و Services ID ومفتاح Sign in with Apple).
 
 ### البناء للمتاجر
 

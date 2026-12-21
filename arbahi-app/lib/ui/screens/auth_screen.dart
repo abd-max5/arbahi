@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../config.dart';
 import '../../data/auth_service.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -39,9 +40,15 @@ class _AuthScreenState extends State<AuthScreen> {
         case _Mode.signIn:
           await widget.auth.signIn(_email.text, _pass.text);
         case _Mode.signUp:
-          final needsConfirm = await widget.auth.signUp(_email.text, _pass.text);
+          final needsConfirm = await widget.auth.signUp(
+            _email.text,
+            _pass.text,
+          );
           if (needsConfirm && mounted) {
-            showSnack(context, 'أرسلنا رابط التفعيل إلى بريدك. افتحه ثم سجّل الدخول.');
+            showSnack(
+              context,
+              'أرسلنا رابط التفعيل إلى بريدك. افتحه ثم سجّل الدخول.',
+            );
             setState(() => _mode = _Mode.signIn);
           }
         case _Mode.reset:
@@ -76,27 +83,37 @@ class _AuthScreenState extends State<AuthScreen> {
                   children: [
                     const Center(child: ArbahiLogo(size: 72)),
                     const SizedBox(height: 16),
-                    Text('أرباحي',
-                        textAlign: TextAlign.center,
-                        style: t.textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: t.colorScheme.primary)),
-                    Text('اعرف ربحك الحقيقي، واتخذ قرارك بثقة.',
-                        textAlign: TextAlign.center,
-                        style: t.textTheme.bodyMedium?.copyWith(
-                            color: t.colorScheme.onSurfaceVariant)),
+                    Text(
+                      'أرباحي',
+                      textAlign: TextAlign.center,
+                      style: t.textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: t.colorScheme.primary,
+                      ),
+                    ),
+                    Text(
+                      'اعرف ربحك الحقيقي، واتخذ قرارك بثقة.',
+                      textAlign: TextAlign.center,
+                      style: t.textTheme.bodyMedium?.copyWith(
+                        color: t.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                     const SizedBox(height: 32),
-                    Text(title,
-                        style: t.textTheme.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(
+                      title,
+                      style: t.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
                       textDirection: TextDirection.ltr,
                       decoration: const InputDecoration(
-                          labelText: 'البريد الإلكتروني',
-                          prefixIcon: Icon(Icons.mail_outline)),
+                        labelText: 'البريد الإلكتروني',
+                        prefixIcon: Icon(Icons.mail_outline),
+                      ),
                       validator: (v) => (v == null || !v.contains('@'))
                           ? 'أدخل بريداً صحيحاً'
                           : null,
@@ -111,9 +128,11 @@ class _AuthScreenState extends State<AuthScreen> {
                           labelText: 'كلمة المرور',
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
-                            icon: Icon(_hide
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined),
+                            icon: Icon(
+                              _hide
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
                             onPressed: () => setState(() => _hide = !_hide),
                           ),
                         ),
@@ -139,53 +158,73 @@ class _AuthScreenState extends State<AuthScreen> {
                           ? const SizedBox(
                               width: 22,
                               height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2))
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : Text(switch (_mode) {
                               _Mode.signIn => 'دخول',
                               _Mode.signUp => 'إنشاء الحساب',
                               _Mode.reset => 'إرسال رابط الاستعادة',
                             }),
                     ),
-                    if (_mode != _Mode.reset) ...[
+                    if (_mode != _Mode.reset && AppConfig.hasSocialSignIn) ...[
                       const SizedBox(height: 20),
-                      Row(children: [
-                        const Expanded(child: Divider()),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text('أو',
-                              style: t.textTheme.bodySmall),
-                        ),
-                        const Expanded(child: Divider()),
-                      ]),
-                      const SizedBox(height: 16),
-                      OutlinedButton.icon(
-                        onPressed: _busy ? null : () => _run(widget.auth.google),
-                        icon: const Text('G',
+                      Row(
+                        children: [
+                          const Expanded(child: Divider()),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text('أو', style: t.textTheme.bodySmall),
+                          ),
+                          const Expanded(child: Divider()),
+                        ],
+                      ),
+                      if (AppConfig.googleSignIn) ...[
+                        const SizedBox(height: 16),
+                        OutlinedButton.icon(
+                          onPressed: _busy
+                              ? null
+                              : () => _run(widget.auth.google),
+                          icon: const Text(
+                            'G',
                             style: TextStyle(
-                                fontWeight: FontWeight.w900, fontSize: 18)),
-                        label: const Text('المتابعة بحساب Google'),
-                      ),
-                      const SizedBox(height: 10),
-                      OutlinedButton.icon(
-                        onPressed: _busy ? null : () => _run(widget.auth.apple),
-                        icon: const Icon(Icons.apple),
-                        label: const Text('المتابعة بحساب Apple'),
-                      ),
+                              fontWeight: FontWeight.w900,
+                              fontSize: 18,
+                            ),
+                          ),
+                          label: const Text('المتابعة بحساب Google'),
+                        ),
+                      ],
+                      if (AppConfig.appleSignIn) ...[
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
+                          onPressed: _busy
+                              ? null
+                              : () => _run(widget.auth.apple),
+                          icon: const Icon(Icons.apple),
+                          label: const Text('المتابعة بحساب Apple'),
+                        ),
+                      ],
                     ],
                     const SizedBox(height: 20),
                     TextButton(
-                      onPressed: () => setState(() => _mode =
-                          _mode == _Mode.signIn ? _Mode.signUp : _Mode.signIn),
-                      child: Text(_mode == _Mode.signIn
-                          ? 'ليس لديك حساب؟ أنشئ حساباً'
-                          : 'لديك حساب؟ سجّل الدخول'),
+                      onPressed: () => setState(
+                        () => _mode = _mode == _Mode.signIn
+                            ? _Mode.signUp
+                            : _Mode.signIn,
+                      ),
+                      child: Text(
+                        _mode == _Mode.signIn
+                            ? 'ليس لديك حساب؟ أنشئ حساباً'
+                            : 'لديك حساب؟ سجّل الدخول',
+                      ),
                     ),
                     if (_mode == _Mode.signUp)
                       Text(
                         'بإنشاء الحساب أنت توافق على شروط الاستخدام وسياسة الخصوصية.',
                         textAlign: TextAlign.center,
-                        style: t.textTheme.bodySmall
-                            ?.copyWith(color: ArbahiColors.green600),
+                        style: t.textTheme.bodySmall?.copyWith(
+                          color: ArbahiColors.green600,
+                        ),
                       ),
                   ],
                 ),
