@@ -215,7 +215,7 @@ function SettingsCard({ s }: { s: engine.EngineState }) {
       <Field
         label="عنوان الخادم لرابط متابعة الأهل والإرسال التلقائي"
         defaultValue={set.serverUrl}
-        placeholder="https://rafiq.example.com"
+        placeholder="https://…supabase.co/functions/v1/rafiq"
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="url"

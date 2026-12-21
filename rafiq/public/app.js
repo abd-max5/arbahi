@@ -251,10 +251,16 @@
   }
 
   // ---------- الرحلة والخادم ----------
-  const familyLink = () => trip && trip.id ? `${location.origin}/family?trip=${trip.id}&k=${trip.familyKey}` : null;
+  // عنوان الخادم: نفس الموقع افتراضياً، أو من config.js عند الرفع على GitHub Pages
+  const API_BASE = (window.RAFIQ_API_BASE || '').replace(/\/+$/, '');
+  const familyLink = () => {
+    if (!trip || !trip.id) return null;
+    if (trip.familyUrl) return trip.familyUrl;
+    return new URL(`family.html?trip=${trip.id}&k=${trip.familyKey}`, location.href).href;
+  };
 
   async function api(path, body) {
-    const r = await fetch(path, {
+    const r = await fetch(API_BASE + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Owner-Key': (trip && trip.ownerKey) || '' },
       body: JSON.stringify(body || {}),
@@ -305,7 +311,7 @@
     if (!confirm('إنهاء الرحلة وإيقاف المراقبة؟')) return;
     trip.active = false;
     // نحذف موقعك ونبضك من الخادم بعد انتهاء الرحلة
-    if (trip.id) fetch(`/api/trips/${trip.id}`, { method: 'DELETE', headers: { 'X-Owner-Key': trip.ownerKey } }).catch(() => {});
+    if (trip.id) fetch(`${API_BASE}/api/trips/${trip.id}`, { method: 'DELETE', headers: { 'X-Owner-Key': trip.ownerKey } }).catch(() => {});
     saveTrip();
     clearInterval(state.pushTimer);
     stopLocation();

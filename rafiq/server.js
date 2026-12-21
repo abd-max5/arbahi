@@ -18,6 +18,8 @@ function loadConfig(env = process.env) {
     port: Number(env.PORT) || 8080,
     dataFile: env.DATA_FILE || path.join(env.DATA_DIR || path.join(__dirname, 'data'), 'trips.json'),
     tripTtlDays: Number(env.TRIP_TTL_DAYS) || 30,
+    // صفحة الأهل: افتراضياً على نفس الخادم
+    familyPageUrl: env.FAMILY_PAGE_URL || '',
     trustProxy: env.TRUST_PROXY === '1' || env.TRUST_PROXY === 'true',
     twilio: {
       sid: env.TWILIO_ACCOUNT_SID || '',
@@ -220,6 +222,13 @@ function createApp(cfg = loadConfig(), log = console.log) {
     if (!limiter.allow(key, max, windowMs)) throw new HttpError(429, 'too many requests');
   };
 
+  function familyUrl(req, id, familyKey) {
+    const proto = cfg.trustProxy && req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http';
+    const page = cfg.familyPageUrl || `${proto}://${req.headers.host}/family`;
+    const sep = page.includes('?') ? '&' : '?';
+    return `${page}${sep}trip=${encodeURIComponent(id)}&k=${encodeURIComponent(familyKey)}`;
+  }
+
   function ownedTrip(req, id) {
     const t = store.trips.get(id);
     if (!t || !safeEqual(t.ownerKey, req.headers['x-owner-key'])) throw new HttpError(404, 'not found');
@@ -256,7 +265,10 @@ function createApp(cfg = loadConfig(), log = console.log) {
       };
       store.trips.set(trip.id, trip);
       store.save();
-      return send(res, 201, { id: trip.id, ownerKey: trip.ownerKey, familyKey: trip.familyKey, autoSend });
+      return send(res, 201, {
+        id: trip.id, ownerKey: trip.ownerKey, familyKey: trip.familyKey, autoSend,
+        familyUrl: familyUrl(req, trip.id, trip.familyKey),
+      });
     }
 
     let m = p.match(/^\/api\/trips\/([\w-]{6,32})\/status$/);

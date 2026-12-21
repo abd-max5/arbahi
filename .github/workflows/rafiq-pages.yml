@@ -1,0 +1,57 @@
+# ينشر صفحات رفيق السفر (نسخة الويب + صفحة متابعة الأهل) على GitHub Pages
+# العنوان: https://<المالك>.github.io/<المستودع>/rafiq/
+# مرة واحدة فقط: Settings ← Pages ← Source: GitHub Actions
+name: Rafiq Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'rafiq/public/**'
+      - '.github/workflows/rafiq-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # دالة Supabase اللي تخدم واجهة /api
+  RAFIQ_API_BASE: https://ctzemddlqhtezkuxiixx.supabase.co/functions/v1/rafiq
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}rafiq/
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build site
+        run: |
+          mkdir -p _site/rafiq
+          cp -r rafiq/public/. _site/rafiq/
+          printf "window.RAFIQ_API_BASE = '%s';\n" "$RAFIQ_API_BASE" > _site/rafiq/config.js
+          cat > _site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="ar" dir="rtl"><head><meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=rafiq/">
+          <title>رفيق السفر</title></head>
+          <body><a href="rafiq/">رفيق السفر</a></body></html>
+          HTML
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

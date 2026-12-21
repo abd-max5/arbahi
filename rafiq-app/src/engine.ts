@@ -299,7 +299,9 @@ export async function startTrip(): Promise<string | null> {
   if (url) {
     try {
       const created = await server.createTrip(url, state.settings.name, state.settings.contacts.map((c) => c.phone));
-      Object.assign(trip, { id: created.id, ownerKey: created.ownerKey, familyKey: created.familyKey, serverUrl: url });
+      Object.assign(trip, {
+        id: created.id, ownerKey: created.ownerKey, familyKey: created.familyKey, familyUrl: created.familyUrl, serverUrl: url,
+      });
       log('تم إنشاء رابط متابعة للأهل');
     } catch {
       log('الخادم غير متاح — التنبيه سيكون عبر واتساب/SMS من جوالك');
