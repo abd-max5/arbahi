@@ -14,8 +14,9 @@ export type TripRow = {
 export interface Store {
   createTrip(t: TripRow): Promise<void>;
   getTrip(id: string): Promise<TripRow | null>;
-  addStatus(id: string, s: Status): Promise<void>;
-  addAlert(id: string, a: Alert): Promise<void>;
+  /** يرجع false إذا حُذفت الرحلة أثناء الطلب */
+  addStatus(id: string, s: Status): Promise<boolean>;
+  addAlert(id: string, a: Alert): Promise<boolean>;
   deleteTrip(id: string): Promise<void>;
   recent(id: string): Promise<{ history: Status[]; alerts: Alert[] }>;
   /** true إذا الطلب ضمن الحد */
@@ -167,7 +168,7 @@ export function createHandler(store: Store, cfg: Config) {
       const trip = await ownedTrip(req, m[1]);
       await limit(`status:${trip.id}`, 60, 300);
       const b = await readJson(req);
-      await store.addStatus(trip.id, {
+      const saved = await store.addStatus(trip.id, {
         t: Date.now(),
         lat: num(b.lat, -90, 90),
         lng: num(b.lng, -180, 180),
@@ -177,6 +178,7 @@ export function createHandler(store: Store, cfg: Config) {
         battery: num(b.battery, 0, 100),
         band: !!b.band,
       });
+      if (!saved) throw new HttpError(404, 'not found');
       return json(200, { ok: true });
     }
 
@@ -186,7 +188,7 @@ export function createHandler(store: Store, cfg: Config) {
       await limit(`alert:${trip.id}`, 6, 3600);
       const b = await readJson(req);
       const alert = { t: Date.now(), reason: String(b.reason || '').slice(0, 200), message: String(b.message || '').slice(0, 1200) };
-      await store.addAlert(trip.id, alert);
+      if (!(await store.addAlert(trip.id, alert))) throw new HttpError(404, 'not found');
       // لا نرسل إلا لأرقام الرحلة المسجلة (وليس لأرقام في الطلب)
       const results = await Promise.all(trip.phones.map(async (to) => {
         if (!cfg.allowedPrefixes.some((pre) => to.startsWith(pre))) return { ok: false, reason: 'prefix-not-allowed' };

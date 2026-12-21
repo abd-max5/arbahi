@@ -23,6 +23,13 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
   return res.data;
 }
 
+// 23503 = الرحلة حُذفت (انتهت) بين التحقق منها والحفظ
+const tripGone = (res: { error: { code?: string; message: string } | null }) => {
+  if (res.error?.code === '23503') return true;
+  check(res);
+  return false;
+};
+
 const toStatus = (row: { data: Status }) => row.data;
 const toAlert = (row: { at: string; reason: string; message: string }): Alert => ({
   t: new Date(row.at).getTime(), reason: row.reason, message: row.message,
@@ -44,13 +51,15 @@ const store: Store = {
   },
   async addStatus(id, s) {
     const at = new Date(s.t).toISOString();
-    check(await db.from('rafiq_status').insert({ trip_id: id, at, data: s }));
+    if (tripGone(await db.from('rafiq_status').insert({ trip_id: id, at, data: s }))) return false;
     check(await db.from('rafiq_trips').update({ last: s, updated_at: at }).eq('id', id));
+    return true;
   },
   async addAlert(id, a) {
     const at = new Date(a.t).toISOString();
-    check(await db.from('rafiq_alerts').insert({ trip_id: id, at, reason: a.reason, message: a.message }));
+    if (tripGone(await db.from('rafiq_alerts').insert({ trip_id: id, at, reason: a.reason, message: a.message }))) return false;
     check(await db.from('rafiq_trips').update({ updated_at: at }).eq('id', id));
+    return true;
   },
   async deleteTrip(id) {
     check(await db.from('rafiq_trips').delete().eq('id', id));

@@ -12,8 +12,11 @@ function memoryStore() {
     trips,
     async createTrip(t) { trips.set(t.id, { ...t }); },
     async getTrip(id) { return trips.get(id) ?? null; },
-    async addStatus(id, s) { status.push({ id, s }); trips.get(id).last = s; },
-    async addAlert(id, a) { alerts.push({ id, a }); },
+    async addStatus(id, s) {
+      if (!trips.has(id)) return false;
+      status.push({ id, s }); trips.get(id).last = s; return true;
+    },
+    async addAlert(id, a) { if (!trips.has(id)) return false; alerts.push({ id, a }); return true; },
     async deleteTrip(id) { trips.delete(id); },
     async recent(id) {
       return {
@@ -121,4 +124,21 @@ test('مرسل Twilio', async () => {
   assert.match(req.url, /Accounts\/AC1\/Messages\.json$/);
   assert.equal(new URLSearchParams(req.init.body).get('To'), 'whatsapp:+966500000000');
   assert.equal(req.init.headers.Authorization, 'Basic ' + btoa('AC1:tok'));
+});
+
+test('رحلة حُذفت أثناء وصول تحديث ترجع 404 وليس خطأ خادم', async () => {
+  const { call, store } = setup();
+  const c = await call('POST', '/api/trips', { body: { name: 'سباق', phones: ['+966512345678'] } });
+  const owner = { 'x-owner-key': c.json.ownerKey };
+  // نحاكي إنهاء الرحلة مباشرة بعد التحقق منها وقبل الحفظ
+  const getTrip = store.getTrip;
+  store.getTrip = async (id) => { const t = await getTrip(id); store.trips.delete(id); return t; };
+  const s = await call('POST', `/api/trips/${c.json.id}/status`, { headers: owner, body: { lat: 21.4, lng: 39.8 } });
+  assert.equal(s.status, 404);
+
+  const c2 = await call('POST', '/api/trips', { body: { name: 'سباق ٢', phones: ['+966512345678'] } });
+  const a = await call('POST', `/api/trips/${c2.json.id}/alert`, {
+    headers: { 'x-owner-key': c2.json.ownerKey }, body: { reason: 'x', message: 'y' },
+  });
+  assert.equal(a.status, 404);
 });

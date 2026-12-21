@@ -124,9 +124,11 @@ function tick() {
 
 async function pushStatus() {
   const trip = state.trip;
-  if (!trip?.id) return;
+  if (!trip?.id || !trip.active) return;
   let battery: number | null = null;
   try { battery = Math.round((await Battery.getBatteryLevelAsync()) * 100); } catch { /* غير متاح */ }
+  // انتهت الرحلة أثناء الانتظار؟ لا نرسل شيئاً
+  if (!state.trip?.active || state.trip.id !== trip.id) return;
   try {
     await server.pushStatus(trip, {
       lat: state.pos?.lat, lng: state.pos?.lng, acc: state.pos?.acc,
